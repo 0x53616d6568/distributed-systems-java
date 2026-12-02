@@ -1,0 +1,44 @@
+spring:
+  application:
+    name: null-access
+  jackson:
+    default-property-inclusion: non_null
+    serialization:
+      write-dates-as-timestamps: false
+  web:
+    resources:
+      cache:
+        cachecontrol:
+          max-age: 1h
+          cache-public: true
+  mvc:
+    problemdetails:
+      enabled: true
+
+server:
+  address: 0.0.0.0
+  port: ${PORT:8080}
+  compression:
+    enabled: true
+    mime-types: text/html,text/css,application/javascript,application/json,image/svg+xml
+  error:
+    include-message: never
+    include-stacktrace: never
+
+nullaccess:
+  protocol-version: 1
+  reconnect-grace-seconds: 60
+  answer-resolution-millis: 3200
+  countdown-millis: 2200
+  turn-transition-millis: 1100
+  room-idle-minutes: 45
+  max-rooms: 200
+  max-players: 6
+  min-players: 2
+
+logging:
+  level:
+    root: INFO
+    com.nullaccess: INFO
+  pattern:
+    console: "%d{HH:mm:ss} %-5level %logger{24} - %msg%n"

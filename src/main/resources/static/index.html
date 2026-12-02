@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#05060a">
+  <meta name="description" content="NULL//ACCESS — a LAN-only, server-authoritative university knowledge party game for 2 to 6 operators.">
+  <title>NULL//ACCESS — LAN Knowledge Trial</title>
+  <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./assets/fonts/fonts.css">
+  <link rel="stylesheet" href="./css/theme.css">
+  <link rel="stylesheet" href="./css/layout.css">
+  <link rel="stylesheet" href="./css/components.css">
+  <link rel="stylesheet" href="./css/screens.css">
+  <link rel="stylesheet" href="./css/animations.css">
+</head>
+<body>
+  <a class="skip-link" href="#stage">Skip to main content</a>
+
+  <div class="world" aria-hidden="true">
+    <div class="world__wall"></div>
+    <div class="world__stains"></div>
+    <div class="world__lamp">
+      <span class="world__cord"></span>
+      <span class="world__bulb"></span>
+      <span class="world__cone"></span>
+    </div>
+    <div class="world__floor"></div>
+    <div class="world__pipes">
+      <span class="pipe pipe--a"></span>
+      <span class="pipe pipe--b"></span>
+      <span class="pipe pipe--c"></span>
+    </div>
+    <div class="world__crt"></div>
+    <div class="world__grain"></div>
+    <div class="world__scan"></div>
+    <div class="world__vignette"></div>
+    <canvas class="world__dust" id="dust" width="1600" height="900"></canvas>
+  </div>
+
+  <div class="app" id="app">
+    <header class="hud">
+      <button class="hud__brand" type="button" data-nav="title" aria-label="NULL ACCESS — return to title">
+        NULL<span aria-hidden="true">//</span>ACCESS
+      </button>
+      <div class="hud__meta">
+        <span class="hud__room" id="hudRoom" hidden>ROOM <b id="hudRoomCode">----</b></span>
+        <span class="hud__conn" id="hudConn" data-state="idle" role="status">
+          <span class="hud__dot" aria-hidden="true"></span><span id="hudConnText">STANDBY</span>
+        </span>
+        <button class="icon-btn" id="btnMute" type="button" aria-pressed="false" title="Toggle sound">SOUND ON</button>
+        <button class="icon-btn" id="btnManual" type="button">FIELD MANUAL</button>
+      </div>
+    </header>
+
+    <main class="stage" id="stage" tabindex="-1">
+
+      <!-- ============================== TITLE ============================== -->
+      <section class="screen screen--title" data-screen="title" aria-labelledby="titleHeading">
+        <div class="title__main">
+          <p class="eyebrow"><span class="eyebrow__rule"></span>LOCAL NETWORK · AUTHORITATIVE HOST · PROTOCOL 1</p>
+          <h1 class="logo" id="titleHeading">
+            <span class="logo__word" data-text="NULL">NULL</span><span class="logo__slash" aria-hidden="true">//</span><span class="logo__word" data-text="ACCESS">ACCESS</span>
+          </h1>
+          <p class="tagline">Six operators. One terminal.<br><em>The curriculum is the weapon.</em></p>
+
+          <div class="menu" role="group" aria-label="Main menu">
+            <button class="btn btn--primary btn--xl" type="button" data-nav="host">
+              <span class="btn__key" aria-hidden="true">01</span>
+              <span class="btn__label">HOST SESSION</span>
+              <span class="btn__hint">Open a room on this machine</span>
+            </button>
+            <button class="btn btn--xl" type="button" data-nav="join">
+              <span class="btn__key" aria-hidden="true">02</span>
+              <span class="btn__label">JOIN SESSION</span>
+              <span class="btn__hint">Enter a four-letter room code</span>
+            </button>
+            <button class="btn btn--ghost btn--xl" type="button" data-open-manual>
+              <span class="btn__key" aria-hidden="true">03</span>
+              <span class="btn__label">FIELD MANUAL</span>
+              <span class="btn__hint">Rules, scoring and controls</span>
+            </button>
+            <button class="btn btn--resume btn--xl" id="btnResume" type="button" hidden>
+              <span class="btn__key" aria-hidden="true">↺</span>
+              <span class="btn__label">RESUME SESSION</span>
+              <span class="btn__hint" id="resumeHint">Reconnect to room ----</span>
+            </button>
+          </div>
+
+          <dl class="title__stats">
+            <div><dt>QUESTION BANK</dt><dd id="titleQuestions">—</dd></div>
+            <div><dt>CURRICULUM MODULES</dt><dd id="titleModules">—</dd></div>
+            <div><dt>MODE</dt><dd>LAN ONLY</dd></div>
+            <div><dt>PLAYERS</dt><dd>2–6</dd></div>
+          </dl>
+        </div>
+
+        <aside class="title__side" aria-hidden="true">
+          <span class="stamp">PROPERTY OF THE EXAMINATION BOARD</span>
+          <span class="stamp stamp--red">DO NOT REMOVE</span>
+          <div class="title__plate">
+            <span class="plate__no">UNIT 04</span>
+            <span class="plate__txt">TERMINAL ACCESS<br>RESTRICTED</span>
+          </div>
+          <span class="serial">SER. NA-1.2.0 · 2026</span>
+        </aside>
+      </section>
+
+      <!-- =============================== HOST =============================== -->
+      <section class="screen screen--form" data-screen="host" aria-labelledby="hostHeading">
+        <header class="screen__head">
+          <button class="link-back" type="button" data-nav="title">← ABORT</button>
+          <h2 class="screen__title" id="hostHeading">HOST SESSION</h2>
+          <p class="screen__sub">Configure the trial, then broadcast the room code.</p>
+        </header>
+
+        <form class="form-panel" id="hostForm" novalidate>
+          <div class="field">
+            <label class="field__label" for="hostName">HOST CALLSIGN</label>
+            <input class="input" id="hostName" name="hostName" type="text" maxlength="20" minlength="2"
+                   autocomplete="nickname" spellcheck="false" placeholder="e.g. NIGHT SHIFT" required>
+            <p class="field__help">2–20 characters. Letters, numbers, spaces, dots, underscores, hyphens.</p>
+          </div>
+
+          <div id="hostRules" class="rules-host"></div>
+
+          <p class="form-error" id="hostError" role="alert" hidden></p>
+
+          <div class="form-actions">
+            <button class="btn btn--ghost" type="button" data-nav="title">CANCEL</button>
+            <button class="btn btn--primary" id="btnHostCreate" type="submit">OPEN ROOM</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- =============================== JOIN =============================== -->
+      <section class="screen screen--form screen--join" data-screen="join" aria-labelledby="joinHeading">
+        <header class="screen__head">
+          <button class="link-back" type="button" data-nav="title">← ABORT</button>
+          <h2 class="screen__title" id="joinHeading">JOIN SESSION</h2>
+          <p class="screen__sub">Ask the host for the four-letter code on their screen.</p>
+        </header>
+
+        <form class="form-panel form-panel--narrow" id="joinForm" novalidate>
+          <div class="field">
+            <label class="field__label" for="joinCode">ROOM CODE</label>
+            <input class="input input--code" id="joinCode" name="code" type="text" inputmode="latin"
+                   maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false"
+                   placeholder="----" required>
+          </div>
+          <div class="field">
+            <label class="field__label" for="joinName">OPERATOR CALLSIGN</label>
+            <input class="input" id="joinName" name="name" type="text" maxlength="20" minlength="2"
+                   autocomplete="nickname" spellcheck="false" placeholder="e.g. WIRE TAP" required>
+          </div>
+
+          <p class="form-error" id="joinError" role="alert" hidden></p>
+
+          <div class="form-actions">
+            <button class="btn btn--ghost" type="button" data-nav="title">CANCEL</button>
+            <button class="btn btn--primary" id="btnJoinSubmit" type="submit">REQUEST ACCESS</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- =============================== LOBBY ============================== -->
+      <section class="screen screen--lobby" data-screen="lobby" aria-labelledby="lobbyHeading">
+        <header class="screen__head screen__head--split">
+          <div>
+            <p class="eyebrow eyebrow--tight">SESSION OPEN · AWAITING OPERATORS</p>
+            <h2 class="screen__title" id="lobbyHeading">STAGING ROOM</h2>
+          </div>
+          <div class="room-plate">
+            <span class="room-plate__label">ROOM CODE</span>
+            <button class="room-plate__code" id="btnCopyCode" type="button" title="Copy room code">
+              <span id="lobbyCode">----</span>
+            </button>
+            <span class="room-plate__hint" id="lobbyUrl">—</span>
+          </div>
+        </header>
+
+        <div class="lobby">
+          <div class="lobby__main">
+            <div class="lobby__bar">
+              <h3 class="panel-title">OPERATORS <span class="count" id="lobbyCount">0/6</span></h3>
+              <button class="btn btn--tiny btn--ghost" id="btnInvite" type="button">COPY INVITE LINK</button>
+            </div>
+            <div class="roster" id="lobbyRoster" aria-live="polite"></div>
+            <p class="lobby__empty" id="lobbyEmpty">Waiting for a second operator to connect…</p>
+            <div class="lobby__status">
+              <span class="pulse-dot" aria-hidden="true"></span>
+              <span id="lobbyStatusLine">Room is live on the local network.</span>
+            </div>
+          </div>
+
+          <aside class="lobby__side">
+            <div class="identity">
+              <span class="identity__label">YOU ARE</span>
+              <strong class="identity__name" id="lobbyIdentity">—</strong>
+              <span class="identity__role" id="lobbyRole">OPERATOR</span>
+            </div>
+
+            <div class="config-summary" id="lobbyConfigSummary"></div>
+
+            <div class="lobby__actions">
+              <button class="btn btn--primary" id="btnReady" type="button" aria-pressed="false">MARK READY</button>
+              <button class="btn" id="btnStart" type="button" hidden disabled>START TRIAL</button>
+              <button class="btn btn--ghost" id="btnEditRules" type="button" hidden>EDIT RULES</button>
+              <button class="btn btn--danger-ghost" id="btnCloseRoom" type="button" hidden>CLOSE ROOM</button>
+              <button class="btn btn--ghost" id="btnLeave" type="button">LEAVE ROOM</button>
+            </div>
+
+            <p class="lobby__note" id="lobbyNote"></p>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ============================= COUNTDOWN ============================ -->
+      <section class="screen screen--countdown" data-screen="countdown" aria-labelledby="countdownHeading">
+        <div class="countdown">
+          <p class="eyebrow eyebrow--tight" id="countdownHeading">TRIAL INITIATED</p>
+          <div class="countdown__number" id="countdownNumber" aria-hidden="true">3</div>
+          <p class="countdown__sub">SEALING THE ROOM</p>
+          <p class="countdown__code">ROOM <b id="countdownCode">----</b></p>
+          <div class="countdown__bar"><span id="countdownBar"></span></div>
+        </div>
+      </section>
+
+      <!-- ============================== QUESTION ============================ -->
+      <section class="screen screen--question" data-screen="question" aria-labelledby="questionHeading">
+        <h2 class="sr-only" id="questionHeading">Question</h2>
+
+        <div class="qhead">
+          <div class="qhead__id">
+            <span class="chip chip--round" id="qRound">ROUND 1</span>
+            <span class="chip" id="qTurn">TURN 1</span>
+            <span class="chip chip--module" id="qModule">MODULE</span>
+            <span class="chip chip--ghost" id="qChapter">CHAPTER</span>
+          </div>
+          <div class="qhead__clock" id="qClock">
+            <div class="clock">
+              <div class="clock__bar"><span id="qTimerBar"></span></div>
+              <span class="clock__num" id="qTimerText">20</span>
+              <span class="clock__unit">SEC</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="question-grid">
+          <div class="question-card" id="questionCard">
+            <div class="question-card__meta">
+              <span class="qtype" id="qType">MULTIPLE CHOICE</span>
+              <span class="difficulty" id="qDifficulty" aria-label="Difficulty"></span>
+            </div>
+            <p class="question-card__prompt" id="qPrompt">—</p>
+            <div class="question-card__status" id="qStatus" role="status"></div>
+
+            <div class="answers" id="qAnswers"></div>
+
+            <form class="numeric" id="qNumeric" hidden>
+              <label class="field__label" for="qNumericInput">NUMERIC ANSWER</label>
+              <div class="numeric__row">
+                <input class="input input--numeric" id="qNumericInput" type="text" inputmode="decimal"
+                       autocomplete="off" spellcheck="false" placeholder="0">
+                <button class="btn btn--primary" type="submit">SUBMIT</button>
+              </div>
+              <p class="field__help" id="qNumericHelp">Tolerance is shown after resolution.</p>
+            </form>
+
+            <div class="question-card__foot">
+              <button class="powerup" id="qPowerup" type="button">
+                <span class="powerup__icon" aria-hidden="true">50:50</span>
+                <span class="powerup__text">BURN TWO WRONG OPTIONS</span>
+                <span class="powerup__count" id="qPowerupCount">×1</span>
+              </button>
+              <button class="btn btn--tiny btn--danger-ghost" id="qHostSkip" type="button" hidden>SKIP ABSENT OPERATOR</button>
+            </div>
+          </div>
+
+          <aside class="question-rail">
+            <div class="rail__head">
+              <span class="panel-title">LIVE ROSTER</span>
+              <span class="rail__you" id="qRailYou"></span>
+            </div>
+            <div class="rail" id="qRail"></div>
+            <div class="rail__foot">
+              <div class="stat"><span>HEARTS</span><b id="qHearts">3</b></div>
+              <div class="stat"><span>SCORE</span><b id="qScore">0</b></div>
+              <div class="stat"><span>STREAK</span><b id="qStreak">0</b></div>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ============================= RESOLUTION =========================== -->
+      <section class="screen screen--resolution" data-screen="resolution" aria-labelledby="resolutionHeading">
+        <h2 class="sr-only" id="resolutionHeading">Answer resolution</h2>
+        <div class="verdict" id="verdict">
+          <span class="verdict__tag" id="rVerdict">CORRECT</span>
+          <p class="verdict__sub" id="rVerdictSub">—</p>
+        </div>
+
+        <div class="resolution-grid">
+          <div class="resolution-card">
+            <div class="resolution-card__top">
+              <span class="panel-title" id="rPlayer">OPERATOR</span>
+              <span class="delta" id="rDelta">+0</span>
+            </div>
+            <p class="resolution-card__question" id="rQuestion">—</p>
+            <div class="reveal">
+              <span class="reveal__label">CORRECT ANSWER</span>
+              <strong class="reveal__answer" id="rAnswer">—</strong>
+            </div>
+            <p class="resolution-card__explain" id="rExplanation">—</p>
+            <p class="resolution-card__meta" id="rMeta">—</p>
+          </div>
+
+          <aside class="resolution-rail">
+            <div class="rail__head"><span class="panel-title">STANDINGS</span></div>
+            <div class="rail" id="rRail"></div>
+            <p class="nextup" id="rNext">NEXT OPERATOR IN LINE…</p>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ============================== RESULTS ============================= -->
+      <section class="screen screen--results" data-screen="results" aria-labelledby="resultsHeading">
+        <div class="results">
+          <div class="results__banner">
+            <p class="eyebrow eyebrow--tight">TRIAL COMPLETE</p>
+            <h2 class="winner" id="resultsHeading">
+              <span class="winner__label">ACCESS GRANTED TO</span>
+              <span class="winner__name" id="resWinner">—</span>
+            </h2>
+            <p class="winner__sub" id="resWinnerSub">—</p>
+            <div class="results__stats" id="resStats"></div>
+          </div>
+
+          <div class="results__table-wrap">
+            <h3 class="panel-title">FINAL STANDINGS</h3>
+            <table class="rank-table">
+              <thead>
+                <tr><th scope="col">#</th><th scope="col">OPERATOR</th><th scope="col">SCORE</th><th scope="col">HEARTS</th><th scope="col">CORRECT</th><th scope="col">STATUS</th></tr>
+              </thead>
+              <tbody id="resRanks"></tbody>
+            </table>
+          </div>
+
+          <div class="results__actions">
+            <button class="btn btn--primary" id="btnRematch" type="button" hidden>REQUEST REMATCH</button>
+            <button class="btn btn--ghost" id="btnResultsLeave" type="button">LEAVE ROOM</button>
+            <p class="results__wait" id="resWait" hidden>Waiting for the host to call a rematch…</p>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <footer class="statusbar">
+      <span class="statusbar__left">SERVER-AUTHORITATIVE · NO CLIENT TRUST</span>
+      <span class="statusbar__right"><span id="statusClock">--:--</span> · PROTOCOL <span id="statusProtocol">1</span> · v1.2.0</span>
+    </footer>
+  </div>
+
+  <!-- ============================== OVERLAYS ============================== -->
+  <div class="reconnect" id="reconnectBanner" hidden role="status">
+    <span class="reconnect__spin" aria-hidden="true"></span>
+    <span class="reconnect__text">SIGNAL LOST — RE-ESTABLISHING LINK…</span>
+    <span class="reconnect__detail" id="reconnectDetail"></span>
+  </div>
+
+  <div class="toasts" id="toasts" aria-live="polite" aria-atomic="false"></div>
+
+  <dialog class="manual" id="manualDialog" aria-labelledby="manualTitle">
+    <div class="manual__inner">
+      <header class="manual__head">
+        <div>
+          <p class="eyebrow eyebrow--tight">FIELD MANUAL · REV 1.2</p>
+          <h2 class="manual__title" id="manualTitle">HOW THE TRIAL RUNS</h2>
+        </div>
+        <button class="icon-btn" type="button" data-close-manual aria-label="Close manual">CLOSE ✕</button>
+      </header>
+      <div class="manual__body">
+        <section>
+          <h3>01 — THE ROOM</h3>
+          <p>One machine hosts. Everyone else joins over the same LAN with the four-letter room code. The server owns the clock, the answers, the hearts and the winner. The browser is only a screen.</p>
+        </section>
+        <section>
+          <h3>02 — TURNS</h3>
+          <p>Operators take questions in join order. On your turn the question is yours alone. Answer before the clock hits zero. Everyone else watches the live roster.</p>
+        </section>
+        <section>
+          <h3>03 — HEARTS &amp; DAMAGE</h3>
+          <p>A wrong answer or a timeout costs one heart. At zero hearts you are cut from the trial. The last operator standing takes the room. Hearts start at 1–5 as set by the host.</p>
+        </section>
+        <section>
+          <h3>04 — SCORING</h3>
+          <p>Correct answers pay <b>100</b> base, plus <b>5 per whole second</b> left on the clock, plus <b>10 per streak</b>. Speed and consistency both matter.</p>
+        </section>
+        <section>
+          <h3>05 — POWER-UP</h3>
+          <p>Each operator starts with one <b>50:50</b>. Burn it to remove two wrong options on a multiple-choice or true/false question. Correct answers can earn another, up to three.</p>
+        </section>
+        <section>
+          <h3>06 — DISCONNECTS</h3>
+          <p>Refresh or drop off and you have <b>60 seconds</b> to reconnect with the same browser session. Your seat is held. After that, the lobby seat is released or the match continues without you.</p>
+        </section>
+        <section>
+          <h3>07 — CONTROLS</h3>
+          <ul class="manual__keys">
+            <li><kbd>1</kbd>–<kbd>4</kbd> pick an option</li>
+            <li><kbd>T</kbd> / <kbd>F</kbd> true or false</li>
+            <li><kbd>Enter</kbd> submit numeric answer</li>
+            <li><kbd>H</kbd> spend 50:50</li>
+            <li><kbd>Esc</kbd> close panels</li>
+          </ul>
+        </section>
+        <section>
+          <h3>08 — FAIR PLAY</h3>
+          <p>No answers leave the server before resolution. Duplicate and late submissions are rejected. Names are sanitised, and the room is locked when the trial begins.</p>
+        </section>
+      </div>
+      <footer class="manual__foot">
+        <span>QUESTIONS ARE DRAWN FROM THE THREE-YEAR ENGINEERING CURRICULUM.</span>
+        <button class="btn btn--primary" type="button" data-close-manual>UNDERSTOOD</button>
+      </footer>
+    </div>
+  </dialog>
+
+  <dialog class="confirm" id="confirmDialog" aria-labelledby="confirmTitle">
+    <form method="dialog" class="confirm__inner">
+      <h2 class="confirm__title" id="confirmTitle">ARE YOU SURE?</h2>
+      <p class="confirm__body" id="confirmBody">This cannot be undone.</p>
+      <div class="confirm__actions">
+        <button class="btn btn--ghost" value="cancel" type="submit">CANCEL</button>
+        <button class="btn btn--danger" id="confirmYes" value="yes" type="submit">CONFIRM</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- ============================== TEMPLATES ============================= -->
+  <template id="tplPlayerCard">
+    <article class="pcard">
+      <div class="pcard__avatar" aria-hidden="true"><span class="pcard__initial"></span></div>
+      <div class="pcard__body">
+        <div class="pcard__top">
+          <strong class="pcard__name"></strong>
+          <span class="pcard__tag pcard__tag--host" hidden>HOST</span>
+          <span class="pcard__tag pcard__tag--you" hidden>YOU</span>
+        </div>
+        <div class="pcard__hearts" aria-label="Hearts"></div>
+      </div>
+      <div class="pcard__state">
+        <span class="pcard__ready">WAITING</span>
+        <span class="pcard__conn" aria-hidden="true"></span>
+      </div>
+    </article>
+  </template>
+
+  <template id="tplRailCard">
+    <div class="rcard">
+      <span class="rcard__turn" aria-hidden="true">▶</span>
+      <div class="rcard__body">
+        <span class="rcard__name"></span>
+        <div class="rcard__hearts" aria-label="Hearts"></div>
+      </div>
+      <span class="rcard__score">0</span>
+    </div>
+  </template>
+
+  <template id="tplOption">
+    <button class="option" type="button">
+      <span class="option__key" aria-hidden="true"></span>
+      <span class="option__text"></span>
+      <span class="option__mark" aria-hidden="true"></span>
+    </button>
+  </template>
+
+  <template id="tplRank">
+    <tr>
+      <td class="rank-table__pos"></td>
+      <td class="rank-table__name"></td>
+      <td class="rank-table__score"></td>
+      <td class="rank-table__hearts"></td>
+      <td class="rank-table__correct"></td>
+      <td class="rank-table__status"></td>
+    </tr>
+  </template>
+
+  <template id="tplRules">
+    <div class="rules">
+      <fieldset class="rules__group">
+        <legend>MATCH PARAMETERS</legend>
+        <div class="rules__row">
+          <div class="field field--inline">
+            <span class="field__label" id="lblHearts">STARTING HEARTS</span>
+            <div class="segmented" data-seg="hearts" role="group" aria-labelledby="lblHearts">
+              <button type="button" data-value="1">1</button>
+              <button type="button" data-value="2">2</button>
+              <button type="button" data-value="3">3</button>
+              <button type="button" data-value="4">4</button>
+              <button type="button" data-value="5">5</button>
+            </div>
+          </div>
+          <div class="field field--inline">
+            <span class="field__label" id="lblClock">TURN CLOCK</span>
+            <div class="segmented" data-seg="seconds" role="group" aria-labelledby="lblClock">
+              <button type="button" data-value="10">10s</button>
+              <button type="button" data-value="15">15s</button>
+              <button type="button" data-value="20">20s</button>
+              <button type="button" data-value="30">30s</button>
+              <button type="button" data-value="45">45s</button>
+            </div>
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset class="rules__group">
+        <legend>CURRICULUM FILTER</legend>
+        <div class="rules__row">
+          <div class="field field--inline">
+            <span class="field__label">YEARS</span>
+            <div class="chips" data-group="years">
+              <label class="chip-check"><input type="checkbox" value="1"><span>YEAR 1</span></label>
+              <label class="chip-check"><input type="checkbox" value="2"><span>YEAR 2</span></label>
+              <label class="chip-check"><input type="checkbox" value="3"><span>YEAR 3</span></label>
+            </div>
+          </div>
+          <div class="field field--inline">
+            <span class="field__label">SEMESTERS</span>
+            <div class="chips" data-group="semesters">
+              <label class="chip-check"><input type="checkbox" value="1"><span>S1</span></label>
+              <label class="chip-check"><input type="checkbox" value="2"><span>S2</span></label>
+            </div>
+          </div>
+        </div>
+
+        <div class="field field--inline">
+          <span class="field__label">DIFFICULTY BAND</span>
+          <div class="range-row">
+            <label for="ruleDiffMin">MIN</label>
+            <input type="range" id="ruleDiffMin" min="1" max="4" step="1" value="1" data-diff="min">
+            <output id="ruleDiffMinOut">1</output>
+            <label for="ruleDiffMax">MAX</label>
+            <input type="range" id="ruleDiffMax" min="1" max="4" step="1" value="4" data-diff="max">
+            <output id="ruleDiffMaxOut">4</output>
+          </div>
+          <div class="difficulty-scale" aria-hidden="true"><span>FOUNDATION</span><span>APPLIED</span><span>ADVANCED</span><span>EXPERT</span></div>
+        </div>
+
+        <div class="field field--inline">
+          <span class="field__label">MODULES <em>(none selected = all modules)</em></span>
+          <div class="modules" data-modules></div>
+          <div class="modules__actions">
+            <button class="link-btn" type="button" data-modules-all>SELECT ALL</button>
+            <button class="link-btn" type="button" data-modules-none>CLEAR</button>
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset class="rules__group">
+        <legend>OPTIONS</legend>
+        <div class="toggles">
+          <label class="toggle"><input type="checkbox" data-toggle="solo"><span class="toggle__track"><span class="toggle__thumb"></span></span><span class="toggle__text">SOLO SESSION — PLAY THE HOST ALONE</span></label>
+          <label class="toggle"><input type="checkbox" data-toggle="powerUpsEnabled"><span class="toggle__track"><span class="toggle__thumb"></span></span><span class="toggle__text">50:50 POWER-UPS</span></label>
+          <label class="toggle"><input type="checkbox" data-toggle="allowRepeats"><span class="toggle__track"><span class="toggle__thumb"></span></span><span class="toggle__text">ALLOW REPEATED QUESTIONS</span></label>
+        </div>
+        <p class="rules__note" id="rulesPool">Pool size is calculated by the host server.</p>
+      </fieldset>
+    </div>
+  </template>
+
+  <script type="module" src="./js/app.js"></script>
+  <noscript><p class="noscript">NULL//ACCESS needs JavaScript. Enable it and reload.</p></noscript>
+</body>
+</html>

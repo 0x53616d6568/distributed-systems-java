@@ -1,18 +1,11 @@
-# Maven build output
-/target/
-
-# IDE files
+target/
+*.class
+*.log
 .idea/
-*.iml
 .vscode/
-.project
-.classpath
-.settings/
-
-# OS files
+*.iml
 .DS_Store
 Thumbs.db
-
-# Logs and temporary files
-*.log
-*.tmp
+playwright-report/
+test-results/
+screenshots/*.tmp.png
