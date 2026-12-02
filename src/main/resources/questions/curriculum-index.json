@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "institution": "ENICAR — École Nationale d'Ingénieurs de Carthage",
+  "note": "Seed curriculum map for the three-year engineering programme. Module codes, titles and semester placement are planning placeholders and MUST be reconciled with the official syllabus before a graded event. The host can filter by year, semester, module and difficulty.",
+  "modules": [
+    { "id": "MTH101", "name": "Mathematics I", "year": 1, "semester": 1, "family": "mathematics", "description": "Linear algebra, sequences, single-variable calculus." },
+    { "id": "PHY101", "name": "Physics I — Mechanics", "year": 1, "semester": 1, "family": "physics", "description": "Kinematics, dynamics, energy, momentum, oscillations." },
+    { "id": "CSC101", "name": "Programming I", "year": 1, "semester": 1, "family": "programming", "description": "C fundamentals, control flow, functions, arrays, pointers." },
+    { "id": "ELE101", "name": "Circuit Analysis I", "year": 1, "semester": 1, "family": "electrical", "description": "DC circuits, Ohm and Kirchhoff laws, Thévenin, power." },
+    { "id": "ENG101", "name": "Engineering Practice & Communication", "year": 1, "semester": 1, "family": "engineering-practice", "description": "Technical writing, teamwork, laboratory safety and method." },
+
+    { "id": "MTH102", "name": "Mathematics II", "year": 1, "semester": 2, "family": "mathematics", "description": "Integrals, differential equations, probability foundations." },
+    { "id": "PHY102", "name": "Physics II — Electromagnetism", "year": 1, "semester": 2, "family": "physics", "description": "Electrostatics, magnetism, induction, waves and optics." },
+    { "id": "CSC102", "name": "Programming II", "year": 1, "semester": 2, "family": "programming", "description": "Structures, dynamic memory, files, modular C and debugging." },
+    { "id": "ELE102", "name": "Circuit Analysis II", "year": 1, "semester": 2, "family": "electrical", "description": "AC circuits, phasors, impedance, resonance, three-phase power." },
+    { "id": "DIG101", "name": "Digital Logic", "year": 1, "semester": 2, "family": "digital", "description": "Boolean algebra, gates, combinational and sequential logic." },
+
+    { "id": "MTH201", "name": "Discrete Mathematics", "year": 2, "semester": 1, "family": "mathematics", "description": "Logic, sets, relations, combinatorics, graphs, proofs." },
+    { "id": "CSC201", "name": "Data Structures", "year": 2, "semester": 1, "family": "algorithms", "description": "Lists, stacks, queues, trees, hash tables, complexity." },
+    { "id": "ARC201", "name": "Computer Architecture", "year": 2, "semester": 1, "family": "architecture", "description": "CPU, instruction cycle, memory hierarchy, buses, interrupts." },
+    { "id": "SIG201", "name": "Signals and Systems", "year": 2, "semester": 1, "family": "signals", "description": "Continuous and discrete signals, convolution, Fourier, Laplace." },
+    { "id": "NET201", "name": "Computer Networks I", "year": 2, "semester": 1, "family": "networking", "description": "OSI and TCP/IP, Ethernet, addressing, DNS, routing basics." },
+
+    { "id": "CSC202", "name": "Algorithms", "year": 2, "semester": 2, "family": "algorithms", "description": "Sorting, searching, graphs, greedy, dynamic programming." },
+    { "id": "OS201", "name": "Operating Systems", "year": 2, "semester": 2, "family": "systems", "description": "Processes, threads, scheduling, memory, files, concurrency." },
+    { "id": "MCU201", "name": "Microcontrollers", "year": 2, "semester": 2, "family": "embedded", "description": "MCU architecture, GPIO, timers, PWM, ADC, UART, SPI, I2C." },
+    { "id": "ANA201", "name": "Analog Electronics", "year": 2, "semester": 2, "family": "analog", "description": "Diodes, BJT/MOSFET biasing, op-amps, filters, amplifiers." },
+    { "id": "NET202", "name": "Network Protocols", "year": 2, "semester": 2, "family": "networking", "description": "IP, TCP/UDP, HTTP, switching, VLANs, wireless fundamentals." },
+    { "id": "DB201", "name": "Databases", "year": 2, "semester": 2, "family": "data", "description": "Relational model, SQL, normalisation, transactions, indexing." },
+
+    { "id": "EMB301", "name": "Embedded Systems", "year": 3, "semester": 1, "family": "embedded", "description": "Firmware architecture, drivers, interrupts, DMA, low power." },
+    { "id": "DSP301", "name": "Digital Signal Processing", "year": 3, "semester": 1, "family": "signals", "description": "Sampling, z-transform, DFT/FFT, digital filters, quantisation." },
+    { "id": "AI301", "name": "Artificial Intelligence", "year": 3, "semester": 1, "family": "ai", "description": "Search, knowledge representation, learning, neural networks." },
+    { "id": "NET301", "name": "Telecommunications", "year": 3, "semester": 1, "family": "telecom", "description": "Modulation, transmission lines, antennas, link budgets." },
+    { "id": "SEC301", "name": "Cybersecurity", "year": 3, "semester": 1, "family": "security", "description": "Cryptography, authentication, vulnerabilities, forensics." },
+    { "id": "SWE301", "name": "Software Engineering", "year": 3, "semester": 1, "family": "software", "description": "Requirements, UML, architecture, testing, version control." },
+
+    { "id": "EMB302", "name": "Real-Time Embedded Systems", "year": 3, "semester": 2, "family": "embedded", "description": "RTOS, scheduling, deadlines, priority inversion, WCET." },
+    { "id": "AI302", "name": "Machine Learning", "year": 3, "semester": 2, "family": "ai", "description": "Supervised learning, evaluation, regularisation, deployment." },
+    { "id": "CTL301", "name": "Control Systems", "year": 3, "semester": 2, "family": "control", "description": "Feedback, transfer functions, stability, PID, sensors." },
+    { "id": "IOT301", "name": "IoT & Instrumentation", "year": 3, "semester": 2, "family": "embedded", "description": "Sensors, conditioning, calibration, acquisition, IoT stacks." },
+    { "id": "TEL302", "name": "Wireless Communications", "year": 3, "semester": 2, "family": "telecom", "description": "Propagation, cellular, Wi-Fi, modulation, diversity, security." },
+    { "id": "PRJ301", "name": "Capstone Engineering Project", "year": 3, "semester": 2, "family": "engineering-practice", "description": "Integration, documentation, quality, ethics, project delivery." }
+  ]
+}

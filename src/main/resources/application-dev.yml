@@ -1,0 +1,12 @@
+# Development profile: serve the client straight from the source tree so
+# HTML/CSS/JS edits are visible on refresh without repackaging the jar.
+spring:
+  web:
+    resources:
+      static-locations: file:src/main/resources/static/,classpath:/static/
+      cache:
+        cachecontrol:
+          no-cache: true
+          no-store: true
+          max-age: 0
+          cache-public: false
